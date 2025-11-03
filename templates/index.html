@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hydrate Formation Prediction</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <h2>Hydrate Formation Prediction App</h2>
+        <form id="prediction-form">
+            <div class="grid">
+                <input type="number" step="any" name="T_inlet" placeholder="T_inlet" required>
+                <input type="number" step="any" name="P_inlet" placeholder="P_inlet" required>
+                <input type="number" step="any" name="Q_gas" placeholder="Q_gas" required>
+                <input type="number" step="any" name="Q_oil" placeholder="Q_oil" required>
+                <input type="number" step="any" name="Q_water" placeholder="Q_water" required>
+                <input type="number" step="any" name="D_pipe" placeholder="D_pipe" required>
+                <input type="number" step="any" name="T_seawater" placeholder="T_seawater" required>
+                <input type="number" step="any" name="P_seawater" placeholder="P_seawater" required>
+                <input type="number" step="any" name="gas_gravity" placeholder="gas_gravity" required>
+                <input type="number" step="any" name="oil_API" placeholder="oil_API" required>
+            </div>
+            <button type="submit">Predict</button>
+        </form>
+
+        <div id="result" class="result-box"></div>
+    </div>
+
+    <script>
+        const form = document.getElementById('prediction-form');
+        const resultBox = document.getElementById('result');
+
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const formData = Object.fromEntries(new FormData(form).entries());
+
+            const response = await fetch('/predict', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(formData)
+            });
+
+            const result = await response.json();
+
+            if (result.error) {
+                resultBox.textContent = "Error: " + result.error;
+                resultBox.style.color = "red";
+            } else {
+                resultBox.textContent = `Prediction: ${result.result} (Value: ${result.prediction_value.toFixed(4)})`;
+                resultBox.style.color = result.result.includes("Positive") ? "red" : "green";
+            }
+        });
+    </script>
+</body>
+</html>
